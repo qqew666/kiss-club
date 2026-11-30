@@ -211,7 +211,7 @@ export function createPet(canvas) {
   function resize() {
     const { width, height } = canvas.getBoundingClientRect();
     if (!width || !height) return;
-    const halfHeight = Math.max(2.44, 1.66 * height / width);
+    const halfHeight = Math.max(2.44, 2.07 * height / width);
     camera.top = halfHeight;
     camera.bottom = -halfHeight;
     camera.left = -halfHeight * width / height;
