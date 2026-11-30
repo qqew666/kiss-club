@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff6fb">
+  <meta name="description" content="Тапай по 3D-Бойкиссеру, собирай монеты и примеряй наряды.">
+  <title>КиссКлуб · 3D-кликер</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./game.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand"><div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M7 25 6 10l10 5h8l10-5-1 15c0 6-5 9-13 9S7 31 7 25Z" fill="white"/><path d="M16 24c-4-4-7 2 4 7 11-5 8-11 4-7l-4 3Z" fill="#ed58a7"/></svg></div><div><div class="brand-name">КиссКлуб<span>.</span></div><div class="brand-sub">3D-КЛИКЕР</div></div></div>
+      <div class="top-actions">
+        <button id="sound" class="sound" type="button" aria-label="Включить звук" aria-pressed="false"></button>
+        <div class="balance"><span class="coin" aria-hidden="true">♥</span><div><span class="balance-label">МОИ МОНЕТЫ</span><strong id="balance">0</strong></div></div>
+      </div>
+    </header>
+    <main class="layout">
+      <section class="play" aria-labelledby="hero-name">
+        <div class="scene" id="game-scene">
+          <div class="scene-head"><div class="tag"><span aria-hidden="true">♥</span> ТВОЙ ПИТОМЕЦ</div><h1 id="hero-name">Бойкиссер<span>!</span></h1></div>
+          <button type="button" class="expand" id="expand" aria-label="Развернуть сцену" aria-controls="game-scene" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path class="open-icon" d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/>
+              <path class="close-icon" d="M4 9h5V4m11 5h-5V4M4 15h5v5m11-5h-5v5"/>
+            </svg>
+          </button>
+          <div class="scene-balance" role="group" aria-label="Мои монеты"><span aria-hidden="true">♥</span><strong id="expanded-balance">0</strong></div>
+          <div class="orb" aria-hidden="true"></div>
+          <div class="spark s1" aria-hidden="true">✦</div><div class="spark s2" aria-hidden="true">✧</div><div class="spark s3" aria-hidden="true">♥</div><div class="spark s4" aria-hidden="true">✦</div><div class="spark s5" aria-hidden="true">✦</div><div class="spark s6" aria-hidden="true">♡</div>
+          <div class="ground" aria-hidden="true"></div>
+          <button type="button" class="pet" id="pet" aria-label="Тапнуть по Бойкиссеру">
+            <canvas id="model" aria-hidden="true"></canvas>
+            <span id="pet-fallback" class="pet-fallback" aria-hidden="true">🐱</span>
+          </button>
+          <div class="effects" id="effects" aria-hidden="true"></div>
+          <div class="hint"><span aria-hidden="true">♡</span> Тапай по Бойкиссеру!</div>
+        </div>
+        <div class="levels">
+          <div class="level-icon" aria-hidden="true">★</div>
+          <div class="level-content">
+            <div class="level-line"><strong>Уровень <span id="level">1</span></strong><span id="xp">0 / 25 XP</span></div>
+            <div class="progress" id="progress" role="progressbar" aria-label="Опыт до следующего уровня" aria-valuemin="0" aria-valuenow="0" aria-valuemax="25"><div id="fill"></div></div>
+          </div>
+        </div>
+        <div class="stats">
+          <div class="stat"><span class="stat-icon pink" aria-hidden="true">♥</span><div><strong id="power">+1</strong><span>За тап</span></div></div>
+          <div class="stat"><span class="stat-icon purple" aria-hidden="true">ϟ</span><div><strong id="passive">+0</strong><span>В секунду</span></div></div>
+          <div class="stat"><span class="stat-icon mint" aria-hidden="true">✦</span><div><strong id="taps">0</strong><span>Всего тапов</span></div></div>
+        </div>
+      </section>
+      <section class="shop" aria-labelledby="shop-title">
+        <div class="shop-head"><div class="shop-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h16l1 13H3L4 8Z"/><path d="M8 9V6a4 4 0 0 1 8 0v3"/><path d="M12 17.5c-6-3.5-2-6 0-3.5 2-2.5 6 0 0 3.5Z" fill="currentColor" stroke="none"/></svg></div><div><h2 id="shop-title">Магазин</h2><p>Новые наряды и улучшения</p></div></div>
+        <div class="tabs" role="group" aria-label="Раздел магазина"><button type="button" data-tab="clothes" aria-pressed="true"><span aria-hidden="true">♡</span> Гардероб</button><button type="button" data-tab="upgrades" aria-pressed="false"><span aria-hidden="true">ϟ</span> Улучшения</button></div>
+        <div id="items" class="items"></div>
+      </section>
+    </main>
+    <footer><span><span class="footer-heart" aria-hidden="true">♥</span> КиссКлуб</span><span id="save-status"><span class="save-dot"></span> Прогресс сохраняется</span></footer>
+  </div>
+  <div id="toast" class="toast" role="status"></div>
+</body>
+</html>

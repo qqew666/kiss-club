@@ -1,0 +1,7 @@
+/out/
+/windows/game/
+/windows/*.syso
+*.p12
+*.jks
+*.keystore
+*-password.txt
