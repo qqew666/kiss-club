@@ -86,7 +86,8 @@ h2{font-size:1.65rem;font-weight:1000;line-height:1.12;letter-spacing:-.025em}
 .item button:disabled{cursor:default;border-color:#ede1ed;background:#f8f2f8;color:#755e7c}
 .item .equipped{background:#e2f6ec;color:#246a54;border-color:#cfeadd}
 .price-coin{color:#a76b17;margin-right:4px}
-footer{justify-content:space-between;padding:18px 0;gap:12px;color:var(--muted);font-size:.83rem}
+footer{justify-content:space-between;flex-wrap:wrap;padding:18px 0;gap:7px 12px;color:var(--muted);font-size:.83rem}
+footer .developer-credit{gap:4px}
 footer>span{gap:7px}
 .footer-heart{color:#c85896}
 .save-dot{width:7px;height:7px;border-radius:50%;background:#4b9e83}
