@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#fff6fb">
-  <meta name="description" content="Тапай по 3D-Бойкиссеру, собирай монеты и примеряй наряды.">
+  <meta name="description" content="Играй с Бойкиссером и Мими, собирай монеты и примеряй наряды.">
   <title>КиссКлуб · 3D-кликер</title>
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./game.js"></script>
@@ -21,7 +21,10 @@
     <main class="layout">
       <section class="play" aria-labelledby="hero-name">
         <div class="scene" id="game-scene">
-          <div class="scene-head"><div class="tag"><span aria-hidden="true">♥</span> ТВОЙ ПИТОМЕЦ</div><h1 id="hero-name">Бойкиссер<span>!</span></h1></div>
+          <div class="scene-head">
+            <div class="tag"><span aria-hidden="true">♥</span><strong id="pet-credit">Твой питомец</strong></div>
+            <h1 id="hero-name"><span id="pet-name">Бойкиссер</span><span class="hero-accent">!</span></h1>
+          </div>
           <button type="button" class="expand" id="expand" aria-label="Развернуть сцену" aria-controls="game-scene" aria-pressed="false">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path class="open-icon" d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/>
@@ -32,12 +35,19 @@
           <div class="orb" aria-hidden="true"></div>
           <div class="spark s1" aria-hidden="true">✦</div><div class="spark s2" aria-hidden="true">✧</div><div class="spark s3" aria-hidden="true">♥</div><div class="spark s4" aria-hidden="true">✦</div><div class="spark s5" aria-hidden="true">✦</div><div class="spark s6" aria-hidden="true">♡</div>
           <div class="ground" aria-hidden="true"></div>
-          <button type="button" class="pet" id="pet" aria-label="Тапнуть по Бойкиссеру">
+          <button type="button" class="pet" id="pet" aria-label="Тапнуть по Бойкиссеру" title="Тапай, чтобы заработать монеты. Потяни в сторону, чтобы повернуть персонажа.">
             <canvas id="model" aria-hidden="true"></canvas>
             <span id="pet-fallback" class="pet-fallback" aria-hidden="true">🐱</span>
           </button>
           <div class="effects" id="effects" aria-hidden="true"></div>
-          <div class="hint"><span aria-hidden="true">♡</span> Тапай по Бойкиссеру!</div>
+          <div class="pet-actions" role="group" aria-label="Реакции питомца">
+            <button type="button" data-reaction="happy"><span aria-hidden="true">♡</span> Погладить</button>
+            <button type="button" data-reaction="wave"><span aria-hidden="true">✦</span> Помахать</button>
+          </div>
+        </div>
+        <div class="pet-switcher" role="group" aria-label="Выбрать персонажа">
+          <button type="button" data-character="boykisser" aria-pressed="true">Бойкиссер</button>
+          <button type="button" data-character="mimi" aria-pressed="false">Мими</button>
         </div>
         <div class="levels">
           <div class="level-icon" aria-hidden="true">★</div>
