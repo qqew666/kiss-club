@@ -11,6 +11,8 @@ const clothes = [
     art: '<path d="M20 5c.6 0 1 .4 1.3 1l4 8.3 9.2 1.3c1.2.2 1.6 1.6.7 2.5L28.6 25l1.5 9c.2 1.2-1 2-2 1.5L20 31l-8.1 4.5c-1 .6-2.2-.3-2-1.5l1.5-9-6.6-6.9c-.9-.9-.5-2.3.7-2.5l9.2-1.3 4-8.3c.3-.6.7-1 1.3-1Z" fill="currentColor"/><path d="m18 14 2-4 2 4m-7 4-5 .7" fill="none" stroke="#ffedb9" stroke-width="1.8" stroke-linecap="round"/>' },
   { id: 'glasses', name: 'Круглые очки', detail: 'Лёгкая золотистая оправа', slot: 'face', price: 220, hue: '#ad5dba', bg: '#f7e5f8',
     art: '<path d="M16 19c2-3 6-3 8 0M3 16l2 2m32-2-2 2" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="10.5" cy="21" r="6.3" fill="#eac5fa" stroke="currentColor" stroke-width="2.2"/><circle cx="29.5" cy="21" r="6.3" fill="#eac5fa" stroke="currentColor" stroke-width="2.2"/><path d="m8 20 3-3m16 3 3-3" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/>' },
+  { id: 'scarf', name: 'Малиновый шарф', detail: 'Светлая кайма и вышитое сердце', slot: 'neck', price: 115, hue: '#a53b74', bg: '#fbe3ef', glyph: '♡' },
+  { id: 'flower', name: 'Заколка «Цветок»', detail: 'Пять лепестков и золотая серединка', slot: 'head', price: 180, hue: '#b04c7d', bg: '#ffe6ed', glyph: '✿' },
 ];
 
 const upgrades = [
@@ -18,13 +20,20 @@ const upgrades = [
   { id: 'bell', name: 'Колокольчик', detail: '+1 монета в секунду', price: 35, effect: 1, type: 'passive', hue: '#a76b17', bg: '#fff0d4', glyph: '♩' },
   { id: 'bounce', name: 'Прыгучие лапки', detail: '+4 монеты за тап', price: 85, effect: 4, type: 'tap', hue: '#8551ba', bg: '#efe3ff', glyph: 'ϟ' },
   { id: 'cushion', name: 'Мятная подушка', detail: '+5 монет в секунду', price: 160, effect: 5, type: 'passive', hue: '#287f68', bg: '#dff7ee', glyph: '✦' },
+  { id: 'glove', name: 'Плюшевая перчатка', detail: '+10 монет за тап', price: 340, effect: 10, type: 'tap', hue: '#ac356b', bg: '#ffe5ee', glyph: '♡' },
+  { id: 'toys', name: 'Коробка с игрушками', detail: '+12 монет в секунду', price: 580, effect: 12, type: 'passive', hue: '#8f5720', bg: '#ffeadb', glyph: '✧' },
 ];
 
+const characters = {
+  boykisser: { name: 'Бойкиссер', tapLabel: 'Тапнуть по Бойкиссеру', credit: 'Твой питомец', fallback: '🐱' },
+  mimi: { name: 'Мими', tapLabel: 'Тапнуть по Мими', credit: 'Персонаж Typh', fallback: '🐶' },
+};
 const nodes = Object.fromEntries([...document.querySelectorAll('[id]')].map((node) => [node.id, node]));
-const defaults = { coins: 0, taps: 0, owned: [], equipped: {}, upgrades: {}, sound: false };
+const defaults = { coins: 0, taps: 0, owned: [], equipped: {}, mimiEquipped: {}, upgrades: {}, sound: false, character: 'boykisser' };
 const saveKey = 'kiss-club-v1';
 const number = new Intl.NumberFormat('ru-RU');
 const tabs = [...document.querySelectorAll('[data-tab]')];
+const characterButtons = [...document.querySelectorAll('.pet-switcher button')];
 const count = (value) => Number.isSafeInteger(value) && value >= 0 ? value : 0;
 const cap = (value) => Math.min(value, Number.MAX_SAFE_INTEGER);
 let selected = 'clothes';
@@ -41,14 +50,35 @@ function readSave() {
     return { ...defaults };
   }
   if (!saved || typeof saved !== 'object') return { ...defaults };
-  const owned = clothes.filter((item) => saved.owned?.includes?.(item.id)).map((item) => item.id);
-  const equipped = Object.fromEntries(clothes.filter((item) => (
-    owned.includes(item.id) && saved.equipped?.[item.slot] === item.id
+  const savedOwned = Array.isArray(saved.owned) ? saved.owned : [];
+  const owned = clothes.filter((item) => savedOwned.includes(item.id)).map((item) => item.id);
+  const readOutfit = (outfit) => Object.fromEntries(clothes.filter((item) => (
+    owned.includes(item.id) && outfit?.[item.slot] === item.id
   )).map((item) => [item.slot, item.id]));
   const levels = Object.fromEntries(upgrades.map((item) => [item.id, Math.min(60, count(saved.upgrades?.[item.id]))]));
-  return { coins: count(saved.coins), taps: count(saved.taps), owned, equipped, upgrades: levels, sound: saved.sound === true };
+  return {
+    coins: count(saved.coins), taps: count(saved.taps), owned, equipped: readOutfit(saved.equipped),
+    mimiEquipped: readOutfit(saved.mimiEquipped), upgrades: levels, sound: saved.sound === true,
+    character: saved.character === 'mimi' ? 'mimi' : 'boykisser',
+  };
 }
 const state = readSave();
+
+function outfit() {
+  return state.character === 'mimi' ? state.mimiEquipped : state.equipped;
+}
+
+function renderCharacter() {
+  const character = characters[state.character];
+  nodes['game-scene'].dataset.character = state.character;
+  nodes['pet-name'].textContent = character.name;
+  nodes['pet-credit'].textContent = character.credit;
+  nodes['pet-fallback'].textContent = character.fallback;
+  nodes.pet.setAttribute('aria-label', character.tapLabel);
+  for (const button of characterButtons) button.setAttribute('aria-pressed', button.dataset.character === state.character);
+  pet?.select(state.character);
+  pet?.dress(Object.values(outfit()));
+}
 
 function save() {
   try {
@@ -96,8 +126,9 @@ function priceMarkup(value) {
 
 function renderShop() {
   const items = selected === 'clothes' ? clothes : upgrades;
+  const equipped = outfit();
   nodes.items.innerHTML = items.map((item) => {
-    const worn = item.slot && state.equipped[item.slot] === item.id;
+    const worn = item.slot && equipped[item.slot] === item.id;
     const owned = item.slot && state.owned.includes(item.id);
     const rank = item.slot ? 0 : (state.upgrades[item.id] || 0);
     const label = worn ? 'Снять' : owned ? 'Надеть' : rank >= 60 ? 'Макс.' : priceMarkup(item.slot ? item.price : cost(item));
@@ -111,12 +142,13 @@ function renderShop() {
 }
 
 function updatePrices() {
+  const equipped = outfit();
   for (const button of nodes.items.querySelectorAll('[data-item]')) {
     const id = button.dataset.item;
     const item = (selected === 'clothes' ? clothes : upgrades).find((entry) => entry.id === id);
     const price = item.slot ? item.price : cost(item);
     const owned = state.owned.includes(id);
-    const worn = item.slot && state.equipped[item.slot] === id;
+    const worn = item.slot && equipped[item.slot] === id;
     const capped = !item.slot && state.upgrades[id] >= 60;
     button.disabled = capped || (!owned && state.coins < price);
     button.setAttribute('aria-label', (worn ? 'Снять ' : owned ? 'Надеть ' : capped ? 'Максимальный уровень ' : 'Купить за ' + number.format(price) + ' монет — ') + item.name);
@@ -170,7 +202,7 @@ function tap(event) {
     state.coins = cap(state.coins + bonus);
     report('Уровень ' + nextLevel + '! Бонус +' + number.format(bonus) + ' ♥');
   }
-  pet?.tap();
+  pet?.tap(nextLevel > currentLevel);
   playSound(nextLevel > currentLevel ? 740 : 530 + Math.random() * 100);
   const effect = document.createElement('span');
   const bounds = nodes.effects.getBoundingClientRect();
@@ -192,6 +224,25 @@ for (const tab of tabs) {
   });
 }
 
+for (const button of characterButtons) {
+  button.addEventListener('click', () => {
+    if (state.character === button.dataset.character) return;
+    state.character = button.dataset.character;
+    renderCharacter();
+    renderShop();
+    save();
+  });
+}
+
+for (const button of document.querySelectorAll('[data-reaction]')) {
+  button.addEventListener('click', () => {
+    const wave = button.dataset.reaction === 'wave';
+    if (pet) pet.react(button.dataset.reaction);
+    else report(wave ? 'Питомец машет лапкой!' : 'Питомец улыбается!');
+    playSound(wave ? 620 : 570);
+  });
+}
+
 nodes.items.addEventListener('click', (event) => {
   const button = event.target.closest('[data-item]');
   if (!button) return;
@@ -199,20 +250,21 @@ nodes.items.addEventListener('click', (event) => {
   const item = (selected === 'clothes' ? clothes : upgrades).find((entry) => entry.id === id);
 
   if (item.slot) {
+    const equipped = outfit();
     if (!state.owned.includes(id)) {
       if (state.coins < item.price) return;
       state.coins -= item.price;
       state.owned.push(id);
-      state.equipped[item.slot] = id;
+      equipped[item.slot] = id;
       report('Покупка в гардеробе · ' + item.name);
-    } else if (state.equipped[item.slot] === id) {
-      delete state.equipped[item.slot];
+    } else if (equipped[item.slot] === id) {
+      delete equipped[item.slot];
       report('Снято · ' + item.name);
     } else {
-      state.equipped[item.slot] = id;
+      equipped[item.slot] = id;
       report('Надето · ' + item.name);
     }
-    pet?.dress(Object.values(state.equipped));
+    pet?.dress(Object.values(equipped));
   } else {
     const price = cost(item);
     const rank = state.upgrades[id] || 0;
@@ -237,7 +289,6 @@ nodes.sound.addEventListener('click', () => {
 
 try {
   pet = createPet(nodes.model);
-  pet.dress(Object.values(state.equipped));
 } catch {
   nodes.pet.classList.add('no-3d');
   nodes.pet.style.cursor = 'pointer';
@@ -280,12 +331,13 @@ window.setInterval(() => {
   save();
 }, 300);
 
+renderCharacter();
 renderShop();
 renderSound();
 renderStats();
 save();
 
-const surroundingPanels = document.querySelectorAll('.topbar, .levels, .stats, .shop, footer');
+const surroundingPanels = document.querySelectorAll('.topbar, .pet-switcher, .levels, .stats, .shop, footer');
 
 function expandScene(expanded) {
   nodes['game-scene'].classList.toggle('expanded', expanded);
